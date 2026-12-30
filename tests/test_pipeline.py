@@ -66,3 +66,15 @@ def test_delta_write_is_partitioned_and_repeatable(spark, members):
     detail = spark.sql("DESCRIBE DETAIL test_gym_features").first()
     assert detail["format"] == "delta"
     assert detail["partitionColumns"] == ["workout_type"]
+
+
+def test_low_engagement_is_confined_to_beginners(members):
+    rows = {r["experience_level"]: r for r in p.low_engagement_rate(members, "experience_level").collect()}
+    assert {k: r["low_engagement"] for k, r in rows.items()} == {1.0: 197, 2.0: 0, 3.0: 0}
+    assert rows[1.0]["rate_pct"] == pytest.approx(52.4)
+
+
+def test_standardised_differences(spark):
+    df = spark.createDataFrame([(2.0, 1.0), (2.0, 1.0), (4.0, 3.0), (4.0, 3.0)],
+                               "workout_frequency_days_week double, x double")
+    assert p.standardised_differences(df, ["x"])["x"] == pytest.approx(-(3 ** 0.5))

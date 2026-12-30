@@ -25,6 +25,12 @@ Open [gym_feature_pipeline.ipynb](gym_feature_pipeline.ipynb) to see it with its
 | `gym_feature_pipeline.ipynb` | Walkthrough with results |
 | `tests/` | pytest suite that runs against real Spark and Delta |
 
+## What the data shows
+
+- **Low engagement is a beginner issue.** All 197 members who train only two days a week are beginners. That is 52% of beginners and none of the intermediate or expert members.
+- **Nothing else measured explains it.** Among beginners, those who train less look much like those who train more on age, body composition, heart rate and session length.
+- **Suggested next step:** trial a beginner onboarding programme, and record join, visit and cancellation dates so that retention can be measured directly.
+
 ## Design choices
 
 - **Explicit schema:** avoids an extra pass over the file, and a malformed value cannot quietly turn a numeric column into text.
@@ -44,7 +50,7 @@ sum(col(c).isNull().cast("int"))     # returns the number of nulls
 
 ## Limitations
 
-- The dataset has **no retention or dropout column**, so it cannot show why members leave. The notebook looks at workout frequency by experience level instead.
+- The dataset has **no retention or dropout column**. Low workout frequency is used as a stand-in for engagement, which is not the same as members leaving.
 - At 973 rows, partitioning demonstrates the technique and does not improve speed.
 - The original ran on Databricks Community Edition. This version is tested on open-source Spark 3.5 and Delta Lake 3.2 in GitHub Actions, and has not been rerun on Databricks.
 

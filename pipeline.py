@@ -15,6 +15,9 @@ from pyspark.sql import functions as F
 CATEGORICAL = ["gender", "workout_type"]
 PARTITION_COLUMN = "workout_type"
 
+# Proxy only: the source has no retention label. Two is the lowest value recorded.
+LOW_ENGAGEMENT_MAX_DAYS = 2
+
 # Source column order. Declaring the schema avoids a second pass over the file
 # and stops a malformed value from silently turning a numeric column into text.
 SCHEMA = """
@@ -88,6 +91,34 @@ def frequency_by_experience(df: DataFrame) -> DataFrame:
                    F.round(F.avg("session_duration_hours"), 2).alias("avg_session_hours"),
                    F.round(F.avg("calories_burned"), 0).alias("avg_calories"))
               .orderBy("experience_level"))
+
+
+def with_low_engagement(df: DataFrame) -> DataFrame:
+    """Flag members who train least often. This is not a churn label."""
+    return df.withColumn(
+        "low_engagement",
+        F.col("workout_frequency_days_week") <= LOW_ENGAGEMENT_MAX_DAYS)
+
+
+def low_engagement_rate(df: DataFrame, by: str) -> DataFrame:
+    flag = F.col("low_engagement").cast("int")
+    return (with_low_engagement(df).groupBy(by)
+              .agg(F.count("*").alias("members"),
+                   F.sum(flag).alias("low_engagement"),
+                   F.round(100 * F.avg(flag), 1).alias("rate_pct"))
+              .orderBy(by))
+
+
+def standardised_differences(df: DataFrame, columns: list) -> dict:
+    """Low minus other mean, in standard deviations, largest gap first."""
+    flagged = with_low_engagement(df)
+    low, other = F.col("low_engagement"), ~F.col("low_engagement")
+    row = flagged.select([
+        ((F.avg(F.when(low, F.col(c))) - F.avg(F.when(other, F.col(c))))
+         / F.stddev(c)).alias(c)
+        for c in columns
+    ]).first().asDict()
+    return dict(sorted(row.items(), key=lambda kv: -abs(kv[1])))
 
 
 def local_spark() -> SparkSession:
