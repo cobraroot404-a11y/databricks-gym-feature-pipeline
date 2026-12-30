@@ -28,7 +28,7 @@ Open [gym_feature_pipeline.ipynb](gym_feature_pipeline.ipynb) to see it with its
 ## What the data shows
 
 - **Low engagement is a beginner issue.** All 197 members who train only two days a week are beginners. That is 52% of beginners and none of the intermediate or expert members.
-- **Nothing else measured explains it.** Among beginners, those who train less look much like those who train more on age, body composition, heart rate and session length.
+- **No strong explanation within beginners.** The largest gap is a slightly higher maximum heart rate among those who train less (0.29 standard deviations). Age, body composition, session length and calories differ by 0.15 or less.
 - **Suggested next step:** trial a beginner onboarding programme, and record join, visit and cancellation dates so that retention can be measured directly.
 
 ## Design choices
