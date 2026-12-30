@@ -52,9 +52,21 @@ sum(col(c).isNull().cast("int"))     # returns the number of nulls
 
 - The dataset has **no retention or dropout column**. Low workout frequency is used as a stand-in for engagement, which is not the same as members leaving.
 - At 973 rows, partitioning demonstrates the technique and does not improve speed.
-- The original ran on Databricks Community Edition. This version is tested on open-source Spark 3.5 and Delta Lake 3.2 in GitHub Actions, and has not been rerun on Databricks.
+- The Databricks run is a manual check. Automated tests run on open-source Spark 3.5 and Delta Lake 3.2 in GitHub Actions.
 
 ## Run it
+
+### On Databricks
+
+Verified on Databricks Free Edition (serverless, environment version 4) on 30 December 2026, with the same results as the open-source run.
+
+1. Import `pipeline.py` and `gym_feature_pipeline.ipynb` into one workspace folder.
+2. Add the CSV in a `data` folder beside them.
+3. Open the notebook and choose **Run all**. It overwrites a table named `cleaned_gym_members_exercise_data` in your default schema.
+
+Spark ML needs a recent serverless environment. The notebook requests version 4, because the run failed on the older default.
+
+### Locally
 
 Needs Python 3.11 and Java 17, on Linux or macOS (or WSL on Windows).
 
