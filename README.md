@@ -1,1 +1,65 @@
-# Databricks gym feature pipeline
+# Databricks Gym Feature Pipeline
+
+[![CI](https://github.com/cobraroot404-a11y/databricks-gym-feature-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/cobraroot404-a11y/databricks-gym-feature-pipeline/actions/workflows/ci.yml)
+
+A PySpark pipeline that turns a raw CSV of 973 gym members into model-ready features and saves them as a partitioned Delta table.
+
+It began as a Databricks notebook for a master's course in advanced data processing. This version moves the logic into a tested module, fixes a bug in the missing-value check, and adds the partitioning and chart.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    CSV[Raw CSV] --> S[Explicit schema<br/>clean column names]
+    S --> Q[Missing-value check]
+    Q --> F[Spark ML pipeline<br/>impute, index, one-hot encode, scale]
+    F --> D[(Delta table<br/>partitioned by workout type)]
+    D --> A[Spark SQL and chart]
+```
+
+Open [gym_feature_pipeline.ipynb](gym_feature_pipeline.ipynb) to see it with its output.
+
+| File | Purpose |
+|---|---|
+| `pipeline.py` | Reading, quality check, feature pipeline and Delta write |
+| `gym_feature_pipeline.ipynb` | Walkthrough with results |
+| `tests/` | pytest suite that runs against real Spark and Delta |
+
+## Design choices
+
+- **Explicit schema:** avoids an extra pass over the file, and a malformed value cannot quietly turn a numeric column into text.
+- **One Spark ML `Pipeline`:** imputation, encoding and scaling are fitted together, so the same steps can be reapplied to new data.
+- **Repeatable writes:** each run overwrites the table, and a test confirms that running twice does not duplicate rows.
+
+## The bug worth knowing about
+
+The original notebook counted missing values like this:
+
+```python
+count(col(c).isNull().cast("int"))   # returns the row count
+sum(col(c).isNull().cast("int"))     # returns the number of nulls
+```
+
+`count` counts every non-null input, and `isNull()` always returns true or false, so the first version reported 973 "missing" values in every column. The correct answer for this file is zero. A test now covers it.
+
+## Limitations
+
+- The dataset has **no retention or dropout column**, so it cannot show why members leave. The notebook looks at workout frequency by experience level instead.
+- At 973 rows, partitioning demonstrates the technique and does not improve speed.
+- The original ran on Databricks Community Edition. This version is tested on open-source Spark 3.5 and Delta Lake 3.2 in GitHub Actions, and has not been rerun on Databricks.
+
+## Run it
+
+Needs Python 3.11 and Java 17, on Linux or macOS (or WSL on Windows).
+
+```bash
+pip install -r requirements.txt
+pytest
+jupyter nbconvert --to notebook --execute --inplace gym_feature_pipeline.ipynb
+```
+
+## Data and license
+
+Data: [Gym Members Exercise Dataset](https://www.kaggle.com/datasets/valakhorasani/gym-members-exercise-dataset) by Vala Khorasani, Apache License 2.0. See [data/README.md](data/README.md).
+
+Code: Copyright (c) 2026 Gautham. All rights reserved. Published for viewing and evaluation; it is not open source.
