@@ -31,6 +31,31 @@ Open [gym_feature_pipeline.ipynb](gym_feature_pipeline.ipynb) to see it with its
 - **No strong explanation within beginners.** The largest gap is a slightly higher maximum heart rate among those who train less (0.29 standard deviations). Age, body composition, session length and calories differ by 0.15 or less.
 - **Suggested next step:** trial a beginner onboarding programme, and record join, visit and cancellation dates so that retention can be measured directly.
 
+## Results on Databricks
+
+Screenshots from the notebook's run on Databricks Free Edition, 30 December 2026.
+
+**Low engagement by experience level.** All 197 low-engagement members are beginners.
+
+<img src="docs/screenshots/low-engagement.png" width="760" alt="Databricks output: 197 of 376 beginners are low engagement, and none of the intermediate or expert members. Among beginners, maximum heart rate shows the largest gap at 0.29 standard deviations.">
+
+**Workout frequency.** Average workouts per week rise with experience.
+
+<img src="docs/screenshots/workout-frequency.png" width="760" alt="Databricks bar chart of average workouts per week: beginner 2.48, intermediate 3.53, expert 4.53.">
+
+<details>
+<summary><strong>More screenshots:</strong> Delta table, Spark SQL and missing-value check</summary>
+
+**Partitioned Delta table and Spark SQL query**
+
+<img src="docs/screenshots/delta-and-sql.png" width="760" alt="Databricks output: a Delta table partitioned by workout_type with 4 files, and a Spark SQL query of calories burned per hour by workout type.">
+
+**Corrected missing-value check**
+
+<img src="docs/screenshots/missing-values.png" width="760" alt="Databricks output: zero missing values in all 15 columns.">
+
+</details>
+
 ## Design choices
 
 - **Explicit schema:** avoids an extra pass over the file, and a malformed value cannot quietly turn a numeric column into text.
