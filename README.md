@@ -4,6 +4,8 @@
 
 A PySpark pipeline that turns a raw CSV of 973 gym members into model-ready features and saves them as a partitioned Delta table.
 
+**[View the live Databricks notebook run](https://cobraroot404-a11y.github.io/databricks-gym-feature-pipeline/)** (read-only, no login needed)
+
 It began as a Databricks notebook for a master's course in advanced data processing. This version moves the logic into a tested module, fixes a bug in the missing-value check, and adds the partitioning and chart.
 
 ## Pipeline
@@ -33,7 +35,7 @@ Open [gym_feature_pipeline.ipynb](gym_feature_pipeline.ipynb) to see it with its
 
 ## Results on Databricks
 
-Screenshots from the notebook's run on Databricks Free Edition, 30 December 2026.
+Screenshots from the notebook's run on Databricks Free Edition, 30 December 2026. The [full run](https://cobraroot404-a11y.github.io/databricks-gym-feature-pipeline/) is online as a read-only export.
 
 **Low engagement by experience level.** All 197 low-engagement members are beginners.
 
